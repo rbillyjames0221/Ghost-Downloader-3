@@ -1,0 +1,142 @@
+import { Events, Window } from "@wailsio/runtime";
+import { AccountsService, AchievementsService, ControllerService, LaunchService, LibraryService, PadService, ProfileService, SavesService, SettingsService, UpdateService } from "../../bindings/github.com/ApolloF/Seaglass/internal/app";
+import type { Api } from "./api";
+import type { Accounts, Achievements, AppInfo, ArtChoice, ControllerStatus, Game, MetaState, PadRaw, PadState, Profile, Saves, ScanState, Session, SessionAchievements, Settings, Startup, StoreHit, SyncerStatus, UpdateState } from "./types";
+
+// The generated bindings return the Go structs; their JSON matches ./types.
+const g = (p: Promise<unknown>) => p as Promise<Game>;
+
+export const realApi: Api = {
+  games: () => LibraryService.Games() as Promise<unknown> as Promise<Game[]>,
+  scanState: () => LibraryService.ScanState() as Promise<unknown> as Promise<ScanState>,
+  rescan: () => LibraryService.Rescan(),
+  setFavorite: (id, on) => g(LibraryService.SetFavorite(id, on)),
+  setHidden: (id, on) => g(LibraryService.SetHidden(id, on)),
+  setPadMode: (id, mode) => g(LibraryService.SetPadMode(id, mode)),
+  rename: (id, title) => g(LibraryService.Rename(id, title)),
+  confirmMatch: (id) => g(LibraryService.ConfirmMatch(id)),
+  chooseExe: (id) => g(LibraryService.ChooseExe(id)),
+  pickProgram: (id) => LibraryService.PickProgram(id),
+  setLaunch: (id, exe, args, quitArgs) => g(LibraryService.SetLaunch(id, exe, args, quitArgs)),
+  resetLaunch: (id) => g(LibraryService.ResetLaunch(id)),
+  openFolder: (id) => LibraryService.OpenFolder(id),
+  install: (id) => LibraryService.Install(id),
+  metaState: () => LibraryService.MetaState() as Promise<unknown> as Promise<MetaState>,
+  refreshMetadata: (id) => LibraryService.RefreshMetadata(id),
+  searchSteam: (q) => LibraryService.SearchSteam(q).then((h) => (h ?? []) as unknown as StoreHit[]),
+  setMatch: (id, appId, name) => g(LibraryService.SetMatch(id, appId, name)),
+  artChoices: (id, kind) => LibraryService.ArtChoices(id, kind).then((c) => (c ?? []) as unknown as ArtChoice[]),
+  setArt: (id, kind, art) => g(LibraryService.SetArt(id, kind, art)),
+  setCollections: (id, names) => g(LibraryService.SetCollections(id, names)),
+  renameCollection: (old, name) => LibraryService.RenameCollection(old, name),
+
+  settings: () => SettingsService.Get() as Promise<unknown> as Promise<Settings>,
+  saveSettings: (s) => SettingsService.Save(s as never) as Promise<unknown> as Promise<Settings>,
+  onSettingsChanged: (cb) => Events.On("settings:changed", (e) => cb(e.data as unknown as Settings)),
+  addFolder: () => SettingsService.AddFolder() as Promise<unknown> as Promise<Settings>,
+  removeFolder: (p) => SettingsService.RemoveFolder(p) as Promise<unknown> as Promise<Settings>,
+  autoFolders: () => SettingsService.AutoFolders().then((f) => f ?? []),
+  info: () => SettingsService.Info() as Promise<unknown> as Promise<AppInfo>,
+  openLog: () => SettingsService.OpenLog(),
+  copyDiagnostics: () => SettingsService.CopyDiagnostics(),
+  reportProblem: () => SettingsService.ReportProblem(),
+  reportUIError: (m) => void SettingsService.ReportUIError(m).catch(() => {}),
+  hasSteamGridDBKey: () => SettingsService.HasSteamGridDBKey(),
+  setSteamGridDBKey: (k) => SettingsService.SetSteamGridDBKey(k),
+  startWithWindows: () => SettingsService.StartWithWindows() as Promise<unknown> as Promise<Startup>,
+  setStartWithWindows: (on) => SettingsService.SetStartWithWindows(on) as Promise<unknown> as Promise<Startup>,
+
+  onLibraryChanged: (cb) => Events.On("library:changed", () => cb()),
+  onGamesUpdated: (cb) => Events.On("games:updated", (e) => cb((e.data ?? []) as unknown as Game[])),
+  onScanState: (cb) => Events.On("scan:state", (e) => cb(e.data as unknown as ScanState)),
+  onMetaState: (cb) => Events.On("meta:state", (e) => cb(e.data as unknown as MetaState)),
+
+  updates: {
+    state: () => UpdateService.State() as Promise<unknown> as Promise<UpdateState>,
+    check: () => void UpdateService.Check(),
+    install: () => UpdateService.Install(),
+    openReleasePage: () => UpdateService.OpenReleasePage(),
+    onState: (cb) => Events.On("update:state", (e) => cb(e.data as unknown as UpdateState)),
+  },
+
+  saves: {
+    get: (id, fresh = false) => SavesService.Saves(id, fresh) as Promise<unknown> as Promise<Saves>,
+    openSyncer: () => SavesService.OpenSyncer(),
+    installSyncer: () => SavesService.InstallSyncer(),
+    syncerProject: () => SavesService.SyncerProject(),
+    syncer: (start) => SavesService.Syncer(start) as Promise<unknown> as Promise<SyncerStatus>,
+  },
+
+  profile: {
+    get: (fresh = false) => ProfileService.Get(fresh) as Promise<unknown> as Promise<Profile>,
+    switch: (id) => ProfileService.Switch(id) as Promise<unknown> as Promise<Profile>,
+    onChange: (cb) => Events.On("profile:changed", (e) => cb(e.data as unknown as Profile)),
+  },
+
+  achievements: {
+    get: (id, fresh = false) => AchievementsService.Get(id, fresh) as Promise<unknown> as Promise<Achievements>,
+    enableUplay: (id) => AchievementsService.EnableUplay(id) as Promise<unknown> as Promise<Achievements>,
+    onSession: (cb) => Events.On("achievements:session", (e) => cb(e.data as unknown as SessionAchievements)),
+  },
+
+  accounts: {
+    get: () => AccountsService.Get() as Promise<unknown> as Promise<Accounts>,
+    sync: () => void AccountsService.Sync(),
+    setSteamKey: (k) => AccountsService.SetSteamKey(k) as Promise<unknown> as Promise<Accounts>,
+    openSteamKeyPage: () => AccountsService.OpenSteamKeyPage(),
+    setGOG: (on) => AccountsService.SetGOG(on) as Promise<unknown> as Promise<Accounts>,
+    openEpicSignIn: () => AccountsService.OpenEpicSignIn(),
+    epicSignIn: (p) => AccountsService.EpicSignIn(p) as Promise<unknown> as Promise<Accounts>,
+    epicSignOut: () => AccountsService.EpicSignOut() as Promise<unknown> as Promise<Accounts>,
+    openGOGSignIn: () => AccountsService.OpenGOGSignIn(),
+    gogSignIn: (p) => AccountsService.GOGSignIn(p) as Promise<unknown> as Promise<Accounts>,
+    gogSignOut: () => AccountsService.GOGSignOut() as Promise<unknown> as Promise<Accounts>,
+    onChange: (cb) => Events.On("accounts:changed", (e) => cb(e.data as unknown as Accounts)),
+  },
+
+  launch: {
+    play: (id) => LaunchService.Play(id),
+    session: () => LaunchService.Session() as Promise<unknown> as Promise<Session>,
+    skip: (id) => void LaunchService.Skip(id),
+    answer: (q, o) => void LaunchService.Answer(q, o),
+    cancel: () => void LaunchService.Cancel(),
+    quitGame: () => LaunchService.QuitGame(),
+    setUIMode: (m) => void LaunchService.SetUIMode(m),
+    closeOverlay: () => void LaunchService.CloseOverlay(),
+    openMain: () => void LaunchService.OpenMain(),
+    onSession: (cb) => Events.On("launch:session", (e) => cb(e.data as unknown as Session)),
+    onOverlayAction: (cb) =>
+      Events.On("overlay:action", (e) => {
+        const d = e.data as unknown as { action: string; repeat: boolean };
+        cb(d.action, d.repeat);
+      }),
+    onUIMode: (cb) => Events.On("ui:mode", (e) => cb(e.data as unknown as "desktop" | "bigpicture")),
+  },
+
+  window: {
+    minimise: () => void Window.Minimise(),
+    toggleMaximise: () => void Window.ToggleMaximise(),
+    close: () => void Window.Close(),
+    fullscreen: (on) => void (on ? Window.Fullscreen() : Window.UnFullscreen()),
+  },
+
+  controller: {
+    status: () => ControllerService.Status() as Promise<unknown> as Promise<ControllerStatus>,
+    setUp: () => ControllerService.SetUpDrivers() as Promise<unknown> as Promise<ControllerStatus>,
+    unhide: () => ControllerService.UnhideControllers() as Promise<unknown> as Promise<ControllerStatus>,
+  },
+
+  pad: {
+    state: () => PadService.State() as Promise<unknown> as Promise<PadState>,
+    rumble: (effect) => void PadService.Rumble(effect),
+    setLight: (hex) => void PadService.SetLight(hex),
+    onAction: (cb) =>
+      Events.On("pad:action", (e) => {
+        const d = e.data as unknown as { action: string; repeat: boolean };
+        cb(d.action, d.repeat);
+      }),
+    onState: (cb) => Events.On("pad:state", (e) => cb(e.data as unknown as PadState)),
+    testInput: (on) => void PadService.TestInput(on),
+    onRaw: (cb) => Events.On("pad:raw", (e) => cb(e.data as unknown as PadRaw)),
+  },
+};

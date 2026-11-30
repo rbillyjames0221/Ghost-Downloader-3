@@ -1,0 +1,18 @@
+.task
+bin
+*.syso
+frontend/dist
+frontend/node_modules
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# Local tool settings (absolute paths on one machine)
+tools/harness/node_modules
+# Builds go to bin/; a built exe never belongs in the repository.
+/*.exe
+
+# Secrets (safety baseline)
+.env
+.env.*
+!.env.example
+!frontend/.env.mock
+*.token
+*.pem

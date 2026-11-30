@@ -1,0 +1,442 @@
+// Shapes of what the Go side sends. They mirror the JSON of
+// internal/library.Game, internal/settings.Settings and friends.
+
+export interface Meta {
+  description?: string;
+  developers?: string[];
+  publishers?: string[];
+  genres?: string[];
+  releaseDate?: string;
+  releaseYear?: number;
+  dualSense?: string; // "yes" | "no" | ""
+  controller?: string;
+  cover?: string;
+  hero?: string;
+  backdrop?: string; // 16:9, for full-screen backgrounds
+  tile?: string; // square: key art with the logo, for round tiles (Orbit)
+  logo?: string;
+  icon?: string;
+  accent?: string;
+  fetchedAt?: number;
+  source?: string;
+  /** Art the user chose (cover, hero, backdrop, logo): kept through refreshes. */
+  artOverrides?: string[];
+}
+
+export interface Game {
+  id: number;
+  key: string;
+  title: string;
+  customTitle?: string;
+  sortTitle: string;
+  source: string;
+  sourceLabel: string;
+  external: boolean;
+  emulator?: string;
+  emuDir?: string;
+  repacker?: string;
+  drmFree?: string;
+  installed: boolean;
+  padHint?: string; // "libScePad" | "SDL"
+  dir: string;
+  exe?: string;
+  args?: string;
+  workDir?: string;
+  launchUri?: string;
+  userExe?: boolean;
+  owned?: boolean; // a connected store account owns it
+  installUri?: string; // asks the store to install it
+  sizeBytes?: number;
+  steamAppId?: number;
+  metaAppId?: number;
+  gogId?: string;
+  epicApp?: string;
+  how: string;
+  matchHow: string;
+  confidence: number;
+  needsReview: boolean;
+  confirmed?: boolean;
+  addedAt: number;
+  initial?: boolean;
+  seenAt: number;
+  lastPlayed?: number;
+  playtime?: number;
+  storePlaytime?: number;
+  storeLastPlayed?: number;
+  favorite?: boolean;
+  /** The user's own groups the game is in ("Co-op", "Finished"). */
+  collections?: string[];
+  hidden?: boolean;
+  padMode?: string; // "" | "native" | "xbox" | "steam"
+  /** The arguments that make the program close the game (a launcher or script). */
+  quitArgs?: string;
+  /** The user set the arguments: scans keep them. */
+  userArgs?: boolean;
+  /** Set for a console game played on an emulator. */
+  console?: Console;
+  meta?: Meta;
+}
+
+/** A console game on an emulator. Mirrors internal/library.Console. */
+export interface Console {
+  platform: string; // "PS3", "GameCube", "Wii", "Wii U"
+  emulator: string; // "RPCS3", "Dolphin", "Cemu"
+  emuDir: string;
+  /** What the emulator boots. */
+  file: string;
+  serial?: string;
+  /** The title without the serial a second copy gets. */
+  title: string;
+  /** How the emulator starts it (the game's exe and args, unless the user picked others). */
+  exe: string;
+  args: string;
+}
+
+export type Layout = "deck" | "console" | "orbit";
+
+export interface Settings {
+  folders: string[];
+  autoFolders: boolean;
+  detectExternal: boolean;
+  /** Add the console games of emulators installed on this PC (per PC). */
+  detectEmulators: boolean;
+  reviewUncertain: boolean;
+  showNotInstalled: boolean;
+  showOwned: boolean;
+  ownedGOG: boolean;
+  /** Libraries whose games aren't shown (ids from SOURCE_GROUPS). */
+  hiddenSources: string[];
+  theme: "system" | "dark" | "light";
+  bigPictureLayout: Layout;
+  openBigPictureOnController: boolean;
+  startInBigPicture: boolean;
+  sounds: boolean;
+  haptics: boolean;
+  lightbar: boolean;
+  psButton: boolean;
+  glyphs: "auto" | "playstation" | "xbox";
+  closeWhilePlaying: boolean;
+  padWhilePlaying: "listen" | "off";
+  /** Which tool turns a PlayStation controller into an Xbox one in Auto (per PC). */
+  padTranslator: "seaglass" | "steam";
+  /** Hide the real controller from games while one plays; needs HidHide (per PC). */
+  hidePadWhilePlaying: boolean;
+  noticeExternal: boolean;
+  syncSavesBefore: boolean;
+  backupSavesAfter: boolean;
+  /** Seconds to wait for a sync before playing: 30, 60, 150 or 300. */
+  syncWait: number;
+  /** Start Syncer (without its window) when it isn't running. */
+  startSyncer: boolean;
+  /** Syncer syncs playtime, achievements and settings between PCs. */
+  syncProfile: boolean;
+  /** Take the settings saved last on another PC (the PC's own ones stay). */
+  sameSettings: boolean;
+  /** With several Syncer accounts, ask who's playing before a game starts. */
+  askWhoPlays: boolean;
+  autoUpdate: boolean;
+  /** Read and show achievements. */
+  achievements: boolean;
+  /** Show hidden achievements before they're unlocked (spoilers). */
+  showHiddenAchievements: boolean;
+  /** The first-start welcome was seen (or skipped). */
+  welcomed: boolean;
+}
+
+/** One achievement. Mirrors internal/achievements.Achievement. */
+export interface Achievement {
+  id: string;
+  name: string;
+  desc?: string;
+  /** /ach/… URL; "" when there's none (a generic icon is drawn). */
+  icon?: string;
+  iconGray?: string;
+  hidden?: boolean;
+  unlocked: boolean;
+  /** Unix seconds; 0 or missing when unlocked at an unknown time. */
+  unlockedAt?: number;
+  progress?: number;
+  max?: number;
+  /** Share of all players who have it, 0–100. */
+  percent?: number;
+}
+
+/** A game's achievements. Mirrors internal/achievements.List. */
+export interface Achievements {
+  gameId: number;
+  /** "steam", "epic", "gog", "Goldberg", "CODEX", …; "" when none was found. */
+  source: string;
+  total: number;
+  unlocked: number;
+  items: Achievement[];
+  updatedAt: number;
+  /** What's missing, and how to get it. */
+  hint?: string;
+  /** What Seaglass can do about the hint: "uplay-ini" turns achievements on in a Uplay emulator's ini. */
+  fix?: string;
+}
+
+/** What a play session unlocked (achievements:session). */
+export interface SessionAchievements {
+  gameId: number;
+  title: string;
+  unlocked: Achievement[];
+}
+
+/** One save folder Syncer looks after. */
+export interface SaveFolder {
+  id: string;
+  label: string;
+  path: string;
+  sync: boolean;
+  backup: boolean;
+  state: string;
+  needBytes: number;
+  errors: number;
+  conflicts: number;
+  exists: boolean;
+  modified: string;
+  backedUp: string;
+  newerOn: string;
+  newerAt: string;
+}
+
+/** What Syncer knows about a game's saves. */
+/** How Seaglass and Syncer get on. */
+export interface SyncerStatus {
+  installed: boolean;
+  version?: string;
+  outdated: boolean;
+  connected: boolean;
+  running: boolean;
+  error?: string;
+  syncing: boolean;
+  paused: boolean;
+  pausedUntil?: number;
+  backingUp: boolean;
+  lastBackup?: number;
+  games: number;
+  conflicts: number;
+  checkedAt: number;
+}
+
+/** One of Syncer's accounts: a person with their own saves. */
+export interface SyncerAccount {
+  id: string;
+  name: string;
+  color?: string;
+  active: boolean;
+}
+
+/** Who's playing on this PC, and how their playtime, achievements and
+ * settings get to their other PCs. */
+export interface Profile {
+  /** Syncer has accounts turned on. */
+  enabled: boolean;
+  active?: string;
+  accounts: SyncerAccount[];
+  /** Whose playtime this PC adds to: an account id or "shared". */
+  owner: string;
+  ownerName?: string;
+  installed: boolean;
+  reachable: boolean;
+  /** Syncer knows accounts (new enough). */
+  supported: boolean;
+  /** Syncer syncs the profile folder (and backs it up). */
+  synced: boolean;
+  backup: boolean;
+  /** Someone stopped syncing it in Syncer. */
+  dismissed: boolean;
+  dataError?: string;
+  dir: string;
+  /** The PC the settings in use were saved on ("" this one). */
+  settingsFrom?: string;
+  checkedAt?: number;
+}
+
+export interface Saves {
+  installed: boolean;
+  outdated?: boolean;
+  available: boolean;
+  error?: string;
+  known: boolean;
+  folders: SaveFolder[];
+}
+
+export interface ScanState {
+  running: boolean;
+  lastScan: number;
+  tookMs: number;
+  games: number;
+  added: number;
+  known: number;
+  error?: string;
+}
+
+export interface MetaState {
+  running: boolean;
+  done: number;
+  total: number;
+}
+
+/** A picture a game's art can be changed to (already stored). */
+export interface ArtChoice {
+  art: string;
+  source: string;
+  width: number;
+  height: number;
+}
+export type ArtKind = "cover" | "backdrop" | "hero" | "logo";
+
+export interface StoreHit {
+  appId: number;
+  name: string;
+  image: string;
+}
+
+/** Every button (bit n = SDL gamepad button n) and axis of the controller in use. */
+export interface PadRaw {
+  buttons: number;
+  axes: number[]; // left x, y, right x, y, left trigger, right trigger
+}
+
+export type PadKind = "playstation" | "xbox" | "nintendo" | "other";
+
+export interface PadState {
+  connected: boolean;
+  name: string;
+  kind: PadKind;
+  dualSense: boolean;
+  battery: number; // -1 unknown
+  wireless: boolean;
+  error?: string;
+  slow?: boolean; // Windows took seconds to answer about the controller
+}
+
+export type Phase = "preparing" | "starting" | "running" | "finishing" | "ended" | "failed" | "cancelled" | "";
+
+export interface StepState {
+  id: string;
+  label: string;
+  status: "pending" | "running" | "done" | "skipped" | "failed";
+  detail?: string;
+}
+
+export interface Question {
+  id: number;
+  text: string;
+  options: { id: string; label: string }[];
+}
+
+/** A game being launched or played (or the last one). */
+export interface Session {
+  id: number;
+  gameId: number;
+  title: string;
+  phase: Phase;
+  /** "external": started outside Seaglass and noticed. */
+  route: "direct" | "store" | "steamInput" | "bridge" | "external" | "";
+  before: StepState[];
+  after: StepState[];
+  question?: Question;
+  startedAt?: number;
+  seconds: number;
+  error?: string;
+  note?: string;
+  /** The game's own window has come to the front (before that it's loading). */
+  shown?: boolean;
+  /** The exit code (0xC0000005) when the game crashed. */
+  crash?: string;
+  /** Where it was started: a mode of the interface, or outside it (a shortcut, a game noticed). */
+  from?: "bigpicture" | "desktop";
+}
+
+/** Still loading: running, but its window hasn't come to the front yet
+ * (some games never bring one forward themselves: after a minute it's
+ * taken as running). */
+export const sessionLoading = (s: Session) => s.phase === "running" && !s.shown && s.route !== "external" && s.seconds < 60;
+
+/** What a crash says, or "" when the game quit normally. */
+export const crashText = (s: Session) =>
+  s.crash ? `${s.title || "The game"} closed unexpectedly (error ${s.crash}). Its playtime up to then is counted.` : "";
+
+export const sessionActive = (s: Session | null | undefined) =>
+  !!s && s.phase !== "" && s.phase !== "ended" && s.phase !== "failed" && s.phase !== "cancelled";
+
+export interface StoreAccount {
+  connected: boolean;
+  available: boolean;
+  name?: string;
+  games: number;
+  synced?: number;
+  syncing: boolean;
+  error?: string;
+}
+
+export interface Accounts {
+  steam: StoreAccount;
+  gog: StoreAccount;
+  epic: StoreAccount;
+  /** The GOG account signed in for achievements (Galaxy's library needs none). */
+  gogSignIn: StoreAccount;
+}
+
+/** Only known from a store account: never found on this PC. */
+export const ownedOnly = (g: Game) => g.key.startsWith("owned:");
+
+/** The store's name for an install button. */
+export const storeName = (g: Game) => ({ steam: "Steam", gog: "GOG Galaxy", epic: "Epic" })[g.source] ?? "its store";
+
+export interface AppInfo {
+  version: string;
+  dataDir: string;
+  logFile: string;
+  /** The previous run crashed. */
+  crashedLastTime: boolean;
+}
+
+/** Mirrors internal/app.UpdateState. */
+export interface UpdateState {
+  current: string;
+  latest?: string;
+  status: "off" | "idle" | "checking" | "uptodate" | "available" | "downloading" | "ready" | "error";
+  /** 0 to 1 while downloading. */
+  progress: number;
+  notes?: string;
+  page: string;
+  error?: string;
+  checkedAt: number;
+  /** An install of `latest` was started before and didn't take. */
+  failed: boolean;
+}
+
+/** Whether Seaglass starts when you sign in to Windows. */
+export interface Startup {
+  on: boolean;
+  /** Turned off in Task Manager's Startup apps. */
+  disabledByUser: boolean;
+}
+
+export const title = (g: Game) => g.customTitle || g.title;
+
+/** Playtime in seconds: Seaglass's own or the store's, whichever is larger. */
+export const played = (g: Game) => Math.max(g.playtime ?? 0, g.storePlaytime ?? 0);
+
+/** When the game was last played, by Seaglass or the store. */
+export const lastPlayed = (g: Game) => Math.max(g.lastPlayed ?? 0, g.storeLastPlayed ?? 0);
+
+/** What Seaglass's Xbox controller (two drivers) can do on this PC. */
+export interface ControllerStatus {
+  /** The virtual Xbox controller works. */
+  viGEm: boolean;
+  viGEmVersion?: string;
+  hidHide: boolean;
+  hidHideVersion?: string;
+  hidHideActive: boolean;
+  /** The real controller can be hidden while playing. */
+  canHide: boolean;
+  /** A driver is installed, but Windows must restart first. */
+  restart: boolean;
+  /** Seaglass has controllers on HidHide's saved block list right now. */
+  hidden: boolean;
+}

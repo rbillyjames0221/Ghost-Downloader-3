@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<IncUpdate_Project>
+  <PathDef Value=""/>
+  <FileList/>
+  <AppInfo AppPath="{$UPDATE_EXE_PATH}\" AppName="GrandChase Ran" AppVer="1.0.0.0" Website="http://grandchaseranonline.com" Email="support@grandchaseranonline.com" OutputDir="C:\Updater\Client" ServerOutputDir="C:\Updater\Server" IndexFileURL="http://&lt;patcherhere" IndexFileExt="xxx" WizCustomImg="True" CustomImg1="C:\Updater\wiz.bmp" CustomImg2="C:\Updater\wiz.bmp" CustomImg3="C:\Updater\wiz.bmp" CustomImg4="C:\Updater\wiz.bmp" IconFile="" EnableLog="False" DisableCancel="True" MLSupport="False" Description="" LicenseDLL="" LicenseFunc="" LicenseCRC="0" SvrFileExt="zzz" AutoUpload="False" Skin="DeepCyan" IndexFTP="" UpdaterName="GrandChase_AutoUpdater" EncodeFileName="False" RunWithParam="" AlwaysParam="/SilentCheck" WebVerTag="MYAPPLICATION" WebPageFTP="zbuvdwbwcfY=" ISSFile="" InstFTP="zbuvdwbwcfY=" WebPageUpload="False" InstUpload="False"/>
+  <WebPageList Value=""/>
+  <ServerList Value="zbuvdwbwcfY=" RequireUsername="False" RandomSvrList="False" Enc="True"/>
+  <CmdLine BeforeUpdate="" AfterUpdate="" Always="" ActiveX="" Shortcut="" Delfile=""/>
+</IncUpdate_Project>

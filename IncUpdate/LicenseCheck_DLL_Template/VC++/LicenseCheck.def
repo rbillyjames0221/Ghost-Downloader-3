@@ -1,0 +1,5 @@
+LIBRARY     "LicenseCheck"
+
+EXPORTS
+
+        LicenseCheck            @1
